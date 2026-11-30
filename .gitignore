@@ -19,6 +19,7 @@ coverage
 *.jpeg
 *.gif
 *.svg
+!images/phone.svg
 
 # Editor directories and files
 .vscode/*

@@ -20,10 +20,7 @@ document.querySelector('nav a[href="#services"]').addEventListener('click', (eve
     history.replaceState(null, '', '#services');
 });
 
-const emailjsPublicKey = 'LyjO55R6HN5D2p_VK';
-const emailjsServiceId = 'service_4nlmjgm';
-const emailjsTemplateId = 'template_m5922y2';
-emailjs.init({ publicKey: emailjsPublicKey });
+const formsparkUrl = 'https://submit-form.com/0QDGAd1NX';
 
 estimateForm.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -33,7 +30,21 @@ estimateForm.addEventListener('submit', async (event) => {
     submitButton.disabled = true;
 
     try {
-        await emailjs.sendForm(emailjsServiceId, emailjsTemplateId, estimateForm);
+        const data = new FormData(estimateForm);
+        const service = data.get('service') || '';
+        const details = (data.get('details') || '').trim();
+        const payload = {
+            name: data.get('name'),
+            email: data.get('email'),
+            message: `Service: ${service}\n\n${details || '(no details provided)'}`,
+        };
+
+        const response = await fetch(formsparkUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        if (!response.ok) throw new Error(`Formspark error: ${response.status}`);
 
         formMessage.textContent = 'Thanks. Your estimate request is on its way.';
         estimateForm.reset();

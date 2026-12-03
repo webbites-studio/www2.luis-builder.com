@@ -41,8 +41,9 @@ estimateForm.addEventListener('submit', async (event) => {
 
         const response = await fetch(formsparkUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify(payload),
+            // Form-encoded body keeps this a "simple" request, so the browser skips the CORS preflight.
+            headers: { Accept: 'application/json' },
+            body: new URLSearchParams(payload),
         });
         if (!response.ok) throw new Error(`Formspark error: ${response.status}`);
 
